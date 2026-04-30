@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAC Game Plan Dashboard</title>
+    <style>
+        :root { --primary: #0047AB; --secondary: #f4f7f6; --text: #333; --accent: #ff9900; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--secondary); color: var(--text); padding: 15px; line-height: 1.6; margin: 0; }
+        .container { max-width: 650px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 8px solid var(--primary); display: flex; flex-direction: column; }
+        h1 { color: var(--primary); text-align: center; margin-bottom: 5px; font-size: 1.8rem; text-transform: uppercase; letter-spacing: 1px; }
+        p.subtitle { text-align: center; font-size: 1rem; color: #444; margin-bottom: 25px; font-weight: 600; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; color: var(--primary); }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 1rem; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        button { width: 100%; background: var(--primary); color: white; padding: 18px; border: none; border-radius: 6px; font-size: 1.2rem; cursor: pointer; transition: 0.3s; font-weight: bold; margin-top: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        button:hover { background: #003380; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 25px; display: none; }
+        .stat-card { background: var(--secondary); padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #ddd; }
+        .stat-card h3 { margin: 0; font-size: 0.75rem; color: #666; text-transform: uppercase; }
+        .stat-card p { margin: 5px 0 0; font-size: 1.3rem; font-weight: bold; color: var(--primary); }
+        .action-plan { margin-top: 25px; padding: 25px; background: #e8f0fe; border-radius: 8px; display: none; border: 2px solid var(--primary); text-align: center; }
+        .action-plan h2 { margin-top: 0; font-size: 1.4rem; color: var(--primary); text-transform: uppercase; border-bottom: 1px solid #b3d1ff; padding-bottom: 10px; margin-bottom: 15px; }
+        .quota-circle { font-size: 3rem; font-weight: 900; color: var(--primary); margin: 10px 0; }
+        .disclaimer { font-size: 0.75rem; background: #fdfdfd; border: 1px solid #eee; padding: 15px; margin-top: 40px; border-radius: 4px; color: #777; text-align: left; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚀 DAC Game Plan Dashboard</h1>
+    <p class="subtitle">Funding Personal Commission Plan</p>
+    
+    <div class="input-group">
+        <label for="incomeGoal">Monthly Net Income Goal ($)</label>
+        <input type="number" id="incomeGoal" placeholder="e.g. 10000" value="10000">
+    </div>
+
+    <div class="grid">
+        <div class="input-group">
+            <label for="tier">Commission Tier</label>
+            <select id="tier">
+                <option value="40" selected>40% (Qualified Certified)</option>
+                <option value="50">50% (GA5)</option>
+                <option value="60">60% (MGA)</option>
+                <option value="70">70% (SGA)</option>
+                <option value="80">80% (NMO)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="growthPlan">Agency Growth Plan</label>
+            <select id="growthPlan">
+                <option value="50000">Conservative ($50k Funding Avg)</option>
+                <option value="75000" selected>Standard ($75k Funding Avg)</option>
+                <option value="100000">Aggressive ($100k Funding Avg)</option>
+            </select>
+        </div>
+    </div>
+
+    <button onclick="calculatePlan()">Generate My Action Plan</button>
+
+    <div class="results-grid" id="results">
+        <div class="stat-card">
+            <h3>BR Per Client (5%–10% Range)</h3>
+            <p id="outBrRange">$0 - $0</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Monthly BR Needed</h3>
+            <p id="outTotalBr">$0</p>
+        </div>
+        <div class="stat-card">
+            <h3>Monthly Target Fundings</h3>
+            <p id="outClientRange">0 - 0</p>
+        </div>
+    </div>
+
+    <div class="action-plan" id="actionPlan">
+        <h2>Your Daily Mission</h2>
+        <p>To reach your <strong>$<span id="displayGoal"></span>/mo</strong> goal, maintain a daily average of:</p>
+        <div class="quota-circle" id="dailyConvoRange">0 - 0</div>
+        <p><strong>Owner Conversations Per Day</strong></p>
+        <p style="font-size: 0.85rem; color: #555; margin-top: 15px;">
+            This mission window reflects a standard 80:1 conversation-to-funding ratio over 20 business days.
+        </p>
+    </div>
+
+    <div class="disclaimer">
+        <strong>COMPLIANCE NOTICE:</strong> David Allen Capital prohibits making income earning claims. Actual results depend on variables such as effort, market conditions, and personal talent. No income is earned without acquiring customers.
+    </div>
+</div>
+
+<script>
+    function calculatePlan() {
+        const incomeGoal = parseFloat(document.getElementById('incomeGoal').value);
+        const tier = parseFloat(document.getElementById('tier').value) / 100;
+        const avgFunding = parseFloat(document.getElementById('growthPlan').value);
+
+        if (!incomeGoal || incomeGoal <= 0) {
+            alert("Please enter a valid income goal.");
+            return;
+        }
+
+        // 1. Calculate BR per Client Range (5% to 10%)
+        const brLow = avgFunding * 0.05;
+        const brHigh = avgFunding * 0.10;
+
+        // 2. Monthly BR Needed to hit Net Income
+        const totalBrNeeded = incomeGoal / tier;
+
+        // 3. Fundings Needed (Range)
+        const clientsNeededLow = totalBrNeeded / brHigh; // Fewer deals needed at 10%
+        const clientsNeededHigh = totalBrNeeded / brLow; // More deals needed at 5%
+
+        // 4. Monthly Conversations Needed (80 per funding)
+        const convosMonthlyLow = clientsNeededLow * 80;
+        const convosMonthlyHigh = clientsNeededHigh * 80;
+
+        // 5. Daily Quota (20 day month)
+        const dailyLow = Math.ceil(convosMonthlyLow / 20);
+        const dailyHigh = Math.ceil(convosMonthlyHigh / 20);
+
+        // UI Updates
+        document.getElementById('outBrRange').innerText = `$${brLow.toLocaleString()} - $${brHigh.toLocaleString()}`;
+        document.getElementById('outTotalBr').innerText = '$' + Math.ceil(totalBrNeeded).toLocaleString();
+        document.getElementById('outClientRange').innerText = `${clientsNeededLow.toFixed(1)} - ${clientsNeededHigh.toFixed(1)}`;
+        document.getElementById('dailyConvoRange').innerText = `${dailyLow} - ${dailyHigh}`;
+        document.getElementById('displayGoal').innerText = incomeGoal.toLocaleString();
+
+        document.getElementById('results').style.display = 'grid';
+        document.getElementById('actionPlan').style.display = 'block';
+        
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
